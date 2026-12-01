@@ -295,7 +295,7 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 </section>
 <section class="panel hidden tabp t-more" id="specialPanel"><h2>⭐ Besonderer Spieler</h2><p class="muted">Dauerhaft 2× Glück. Du kannst nur Geschenke verschenken, die du selbst besitzt.</p></section>
 </div>
-<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 01.12.2026 Penalty-Duell</div>
+<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 01.12.2026 Admin-Login-Fix</div>
 </main>
 <div id="cbModal" class="lockpage" style="z-index:1050;background:#000d"><div class="lockbox"><div class="brand">🏆 LEGENDARY COMEBACK GIFT</div><p id="cbText">Wähle eine Karte.</p><div class="row" id="cbCards" style="justify-content:center"><button class="cbcard">❓</button><button class="cbcard">❓</button><button class="cbcard">❓</button></div><button class="secondary" id="cbClose" style="margin-top:14px">SCHLIESSEN</button></div></div>
 <div id="duelModal" class="lockpage" style="z-index:1060;background:#050a14;padding:0;align-items:stretch"><div style="width:100%;display:flex;flex-direction:column;height:100%"><div class="row" style="padding:8px;align-items:center"><b id="duelScore"></b><button class="secondary small" id="duelClose" style="flex:0 0 auto">✕</button></div><canvas id="duelCanvas" style="width:100%;flex:1;min-height:0"></canvas><div id="duelBanner" style="text-align:center;font-weight:900;font-size:24px;min-height:32px;color:var(--gold)"></div><div id="duelInfo" class="muted" style="text-align:center;padding:0 8px"></div><div class="row" id="duelBtns" style="padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px))"></div></div></div>
@@ -584,6 +584,7 @@ async function roleCheck(){
  try{
   if(!auth.currentUser)await signInAnonymously(auth);
   const codeHash=await hash(code);
+  try{await set(path('adminProof/'+auth.currentUser.uid),codeHash);}catch(e){}
   // Kostenlos: Rollen nur über Realtime Database (kein Cloud Function / kein Blaze nötig)
   const [mainSnap,halfSnap,quarterSnap,specialSnap,mmSnap]=await Promise.all([
    get(path('admin/codeHash')),
@@ -1620,6 +1621,7 @@ async function lockAdminLogin(){
  try{
   if(!auth.currentUser)await signInAnonymously(auth);
   const codeHash=await hash(code);
+  try{await set(path('adminProof/'+auth.currentUser.uid),codeHash);}catch(e){}
   const mainSnap=await get(path('admin/codeHash'));
   const ok=(mainSnap.exists()&&(mainSnap.val()===codeHash||String(mainSnap.val())===code));
   if(ok){isOwner=true;ownerCode=code;$('lockAdminCode').value='';msg('lockAdminMsg','');msg('loginMsg','Hauptadmin erkannt. Gib deinen Namen ein und tritt bei.');applyServerState();}
