@@ -204,7 +204,7 @@ body.event-elias .gift:not(.opened){border-color:#79d7ff;box-shadow:0 0 16px #79
 body.event-taco::after{content:'🌮  🌮  🌮  🌮  🌮  🌮';position:fixed;left:0;right:0;top:-40px;font-size:28px;letter-spacing:18px;pointer-events:none;animation:tacoFall 4.5s linear infinite;z-index:5}
 body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event-yusuf .gift:not(.opened),body.event-meriem .gift:not(.opened),body.event-anas .gift:not(.opened),body.event-elias .gift:not(.opened){animation:none;background:#111;padding:3px}
 #app .tabp{display:none}
-#app[data-tab="game"] .t-game,#app[data-tab="shop"] .t-shop,#app[data-tab="fuse"] .t-fuse,#app[data-tab="more"] .t-more{display:block}
+#app[data-tab="game"] .t-game,#app[data-tab="shop"] .t-shop,#app[data-tab="fuse"] .t-fuse,#app[data-tab="pvp"] .t-pvp,#app[data-tab="more"] .t-more{display:block}
 #app{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 #tabBar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:space-around;background:#0c0b09f5;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
 #tabBar button{flex:1;background:none;border:0;box-shadow:none;color:#9a927c;font-weight:800;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px}
@@ -218,9 +218,10 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 <main class="wrap">
 <section class="panel" id="loginPanel"><h2>Spiel beitreten</h2><div class="row"><input id="playerName" maxlength="20" autocomplete="nickname" placeholder="Dein Spielername"><button id="joinBtn">SPIEL BEITRETEN</button></div><div id="loginMsg" class="hint">Bitte nur einen Spitznamen verwenden – keine privaten Daten.</div></section>
 <div id="app" class="hidden" data-tab="game">
-<nav id="tabBar"><button data-tab="game" class="on"><span>🎁</span>Geschenke</button><button data-tab="shop"><span>🛒</span>Shop</button><button data-tab="fuse"><span>⚙️</span>Fuse</button><button data-tab="more"><span>☰</span>Mehr</button></nav>
+<nav id="tabBar"><button data-tab="game" class="on"><span>🎁</span>Geschenke</button><button data-tab="shop"><span>🛒</span>Shop</button><button data-tab="fuse"><span>⚙️</span>Fuse</button><button data-tab="pvp"><span>⚽</span>Duell</button><button data-tab="more"><span>☰</span>Mehr</button></nav>
 <section class="panel"><div class="row"><div><b id="hello">Willkommen!</b><div class="muted" id="playerMeta"></div></div><button class="secondary small" id="logoutBtn">Abmelden</button></div>
 <div class="cards"><div class="mini"><b>Deine Öffnungen</b><div id="opens">0 / 3</div></div><div class="mini"><b>Deine Tokens</b><div id="tokenCount">0</div></div><div class="mini"><b>Shop-Budget</b><div id="budgetTop">0</div></div><div class="mini"><b>Globales Glück</b><div id="luckLabel">1×</div></div><div class="mini"><b>Power Hours</b><div id="powerLabel">Inaktiv</div></div><div class="mini"><b>Event</b><div id="eventLabel">Keins aktiv</div></div></div></section>
+<section class="panel tabp t-pvp hidden" id="duelPanel"><b>⚽ PENALTY DUELL</b><div class="muted">Beide setzen 1 Token ein, dann folgen 5 Elfmeter pro Spieler. Wer mehr Tore schießt, bekommt beide Tokens. Der Football Token ist ausgeschlossen.</div><div class="row"><select id="duelStake"></select><button id="duelCreate">DUELL ERSTELLEN</button></div><div id="duelList"></div><div id="duelMsg" class="hint"></div></section>
 <section class="panel hidden tabp t-fuse" id="fusePanel"><b>⚙️ FUSE MACHINE</b><div class="muted">Lege 3 Tokens ein. Was herauskommt, hängt von den eingelegten Tokens ab.</div><div class="row"><select id="fuseSlot0"></select><select id="fuseSlot1"></select><select id="fuseSlot2"></select></div><div class="row"><button id="fuseStart">FUSION STARTEN</button><button id="fuseCollect" class="secondary hidden">ABHOLEN</button></div><div id="fuseStatus" class="muted"></div><div id="fuseMsg" class="hint"></div></section>
 <section class="panel tabp t-shop" id="shopPlayer">
 <h2>🛒 Event-Shop</h2>
@@ -251,7 +252,7 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 <button type="button" class="admin-nav-btn" data-target="admin-actions">🎁 Aktionen</button>
 <button type="button" class="admin-nav-btn" data-target="admin-shop">🛒 Shop</button>
 </nav>
-<div id="fuseAdminBox" class="hidden"><h3>⚙️ FUSE MACHINE</h3><div class="muted" id="fuseAdminInfo"></div><div class="row"><button id="fuseToggle" class="secondary">AN / AUS</button><button id="fuseMinutes" class="secondary">DAUER ÄNDERN</button></div></div>
+<div id="fuseAdminBox" class="hidden"><h3>⚙️ FUSE MACHINE</h3><div class="muted" id="fuseAdminInfo"></div><div class="row"><button id="fuseToggle" class="secondary">AN / AUS</button><button id="fuseMinutes" class="secondary">DAUER ÄNDERN</button><button id="duelToggle" class="secondary">PVP AN / AUS</button></div></div>
 <div id="shopPanel" class="hidden">
 <h3 id="admin-shop" class="admin-section-title">🛒 Shop-Verwaltung</h3>
 <p class="muted">Ein Klick = Produkt ist im Event-Shop für alle Spieler. Danach Preis/Bestand anpassen.</p>
@@ -294,9 +295,10 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 </section>
 <section class="panel hidden tabp t-more" id="specialPanel"><h2>⭐ Besonderer Spieler</h2><p class="muted">Dauerhaft 2× Glück. Du kannst nur Geschenke verschenken, die du selbst besitzt.</p></section>
 </div>
-<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 01.12.2026 Menüleiste</div>
+<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 01.12.2026 Penalty-Duell</div>
 </main>
 <div id="cbModal" class="lockpage" style="z-index:1050;background:#000d"><div class="lockbox"><div class="brand">🏆 LEGENDARY COMEBACK GIFT</div><p id="cbText">Wähle eine Karte.</p><div class="row" id="cbCards" style="justify-content:center"><button class="cbcard">❓</button><button class="cbcard">❓</button><button class="cbcard">❓</button></div><button class="secondary" id="cbClose" style="margin-top:14px">SCHLIESSEN</button></div></div>
+<div id="duelModal" class="lockpage" style="z-index:1060;background:#050a14;padding:0;align-items:stretch"><div style="width:100%;display:flex;flex-direction:column;height:100%"><div class="row" style="padding:8px;align-items:center"><b id="duelScore"></b><button class="secondary small" id="duelClose" style="flex:0 0 auto">✕</button></div><canvas id="duelCanvas" style="width:100%;flex:1;min-height:0"></canvas><div id="duelBanner" style="text-align:center;font-weight:900;font-size:24px;min-height:32px;color:var(--gold)"></div><div id="duelInfo" class="muted" style="text-align:center;padding:0 8px"></div><div class="row" id="duelBtns" style="padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px))"></div></div></div>
 <div id="lockPage" class="lockpage" role="alertdialog" aria-live="assertive">
 <div class="lockbox">
 <div class="brand">⚽ FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA 🎁</div>
@@ -1104,6 +1106,136 @@ $('fuseMinutes').onclick=async()=>{if(role!=='admin'||!isOwner)return;const v=pr
 setInterval(tickFuse,1000);
 // ===== ENDE FUSE MACHINE =====
 
+// ===== PENALTY PVP =====
+let duels={},duelId=null,duelOpenFlag=false,three=null,stepBusy=false,stepAgain=false;const anim=new Set();
+const DIRS=['left','mid','right'],DX={left:-2.4,mid:0,right:2.4},DL={left:'⬅️ LINKS',mid:'⬆️ MITTE',right:'➡️ RECHTS'};
+const dOn=()=>settings.duel?.on!==false,kShooter=k=>k%2===0?'a':'b',dRole=d=>d&&d.a?.uid===uid?'a':d&&d.b?.uid===uid?'b':null;
+const credit=(u,id,n)=>runTransaction(path('players/'+u+'/inventory/'+id),v=>(Number(v)||0)+n);
+const takeOne=async id=>{const tx=await runTransaction(path('players/'+uid+'/inventory/'+id),v=>(Number(v)||0)>0?Number(v)-1:undefined);return tx.committed;};
+const revCount=d=>{const r=d.r||{};let k=0;while(r[k]&&r[k].a&&r[k].b)k++;return k;};
+const loadThree=()=>window.THREE?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=ok;s.onerror=no;document.head.append(s);});
+function renderDuelLobby(){
+ const P=$('duelPanel');if(!P)return;show('duelPanel',!!uid&&dOn());
+ const sel=$('duelStake'),old=sel.value;sel.innerHTML='';
+ PRIZES.forEach(p=>{if(p.id==='football')return;const n=Number(myInv[p.id]||0);if(n>0){const o=document.createElement('option');o.value=p.id;o.textContent=p.emoji+' '+p.name+' (×'+n+')';sel.append(o);}});
+ if([...sel.options].some(o=>o.value===old))sel.value=old;
+ const l=$('duelList');l.innerHTML='';
+ Object.entries(duels).forEach(([id,d])=>{
+  const m=dRole(d),pa=prizeById(d.sa);let txt='',btns=[];
+  if(d.state==='open'&&!m){txt=d.a.name+' bietet '+pa.emoji+' '+pa.name;btns=[['ANNEHMEN',()=>duelAccept(id)]];}
+  else if(m&&d.state==='open'){txt='Dein Duell wartet auf einen Gegner ('+pa.emoji+' '+pa.name+')';btns=[['ÖFFNEN',()=>openDuel(id)],['ABBRECHEN',()=>duelCancel(id)]];}
+  else if(m&&d.state==='live'){txt='Laufendes Duell: '+d.a.name+' gegen '+d.b.name;btns=[['WEITERSPIELEN',()=>openDuel(id)]];}
+  else return;
+  const row=document.createElement('div');row.style.margin='8px 0';row.textContent=txt+' ';
+  btns.forEach(([t,f])=>{const b=document.createElement('button');b.className='secondary small';b.textContent=t;b.onclick=f;row.append(b,' ');});l.append(row);
+ });
+}
+const myDuel=()=>Object.values(duels).some(d=>dRole(d)&&(d.state==='open'||d.state==='live'));
+async function duelCreate(){
+ const id=$('duelStake').value;if(!uid||!id)return msg('duelMsg','Wähle ein Token als Einsatz.');
+ if(!dOn())return msg('duelMsg','PvP ist ausgeschaltet.');if(myDuel())return msg('duelMsg','Du hast schon ein Duell.');
+ if(!await takeOne(id))return msg('duelMsg','Du hast dieses Token nicht.');
+ try{const r=await push(path('duels'),{a:{uid,name},sa:id,state:'open',lastAt:Date.now(),created:Date.now()});msg('duelMsg','Duell erstellt – warte auf einen Gegner.');}
+ catch(e){await credit(uid,id,1);msg('duelMsg','Fehler: '+(e?.message||e));}
+}
+async function duelAccept(did){
+ const id=$('duelStake').value;if(!uid||!id)return msg('duelMsg','Wähle zuerst dein Einsatz-Token.');
+ if(!dOn())return msg('duelMsg','PvP ist ausgeschaltet.');if(myDuel())return msg('duelMsg','Du hast schon ein Duell.');
+ if(!await takeOne(id))return msg('duelMsg','Du hast dieses Token nicht.');
+ const tx=await runTransaction(path('duels/'+did),cur=>cur&&cur.state==='open'&&cur.a.uid!==uid?{...cur,b:{uid,name},sb:id,state:'live',lastAt:Date.now()}:undefined);
+ if(!tx.committed){await credit(uid,id,1);return msg('duelMsg','Das Duell ist nicht mehr frei.');}
+ openDuel(did);
+}
+const duelCancel=did=>runTransaction(path('duels/'+did),cur=>cur&&cur.state==='open'&&cur.a.uid===uid?{...cur,state:'cancelled'}:undefined);
+let settling=false;
+async function settleDuels(){
+ if(settling||!uid)return;settling=true;
+ try{for(const [id,d] of Object.entries(duels)){
+  if(!dRole(d)||d.paid||(d.state!=='done'&&d.state!=='cancelled'))continue;
+  const tx=await runTransaction(path('duels/'+id+'/paid'),v=>v?undefined:true);if(!tx.committed)continue;
+  if(d.state==='cancelled')await credit(d.a.uid,d.sa,1);
+  else if(d.winner==='draw'){await credit(d.a.uid,d.sa,1);await credit(d.b.uid,d.sb,1);}
+  else{const w=d[d.winner].uid;await credit(w,d.sa,1);await credit(w,d.sb,1);}
+ }}catch(e){}
+ settling=false;
+}
+function initScene(){
+ const T=THREE,R=new T.WebGLRenderer({canvas:$('duelCanvas'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ const S=new T.Scene();S.background=new T.Color(0x0e1a2b);S.fog=new T.Fog(0x0e1a2b,18,45);
+ const C=new T.PerspectiveCamera(50,1,0.1,100);C.position.set(0,1.8,11);C.lookAt(0,1.1,0);
+ S.add(new T.HemisphereLight(0xffffff,0x335533,0.9));const dl=new T.DirectionalLight(0xffffff,0.8);dl.position.set(5,10,8);S.add(dl);
+ const M=c=>new T.MeshLambertMaterial({color:c}),add=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);S.add(o);return o;};
+ const gr=add(new T.PlaneGeometry(80,80),M(0x2e8b3a),0,0,0);gr.rotation.x=-Math.PI/2;
+ const bx=(w,h,d)=>new T.BoxGeometry(w,h,d),wh=M(0xffffff);
+ add(bx(.12,2.44,.12),wh,-3.66,1.22,0);add(bx(.12,2.44,.12),wh,3.66,1.22,0);add(bx(7.44,.12,.12),wh,0,2.44,0);
+ add(new T.PlaneGeometry(7.32,2.44),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.2,side:T.DoubleSide}),0,1.22,-1);
+ add(bx(7.32,.04,.04),wh,0,.02,0);add(bx(.3,.02,.3),wh,0,.01,7);
+ const person=(c,z)=>{const G=new T.Group();[[bx(.6,1,.3),0,1.0],[new T.SphereGeometry(.17,14,14),0,1.72],[bx(.22,.8,.22),-.15,.4],[bx(.22,.8,.22),.15,.4]].forEach(([g,x,y],i)=>{const m=new T.Mesh(g,M(i===1?0xe0b08a:c));m.position.set(x,y,0);G.add(m);});G.position.z=z;S.add(G);return G;};
+ const K=person(0xf5c518,.3),SH=person(0x2f6bff,8.2);
+ const B=add(new T.SphereGeometry(.16,18,18),M(0xffffff),0,.16,7);
+ three={R,S,C,K,B,SH};
+}
+function resize(){if(!three)return;const c=$('duelCanvas'),w=c.clientWidth||320,h=c.clientHeight||320;three.R.setSize(w,h,false);three.C.aspect=w/h;three.C.updateProjectionMatrix();}
+function loop(){if(!three||!duelOpenFlag)return;three.R.render(three.S,three.C);requestAnimationFrame(loop);}
+function playKick(sd,kd,goal){return new Promise(res=>{
+ const {K,B,SH}=three,t0=performance.now(),D=1200,x=DX[sd],kx=DX[kd];
+ B.position.set(0,.16,7);K.position.set(0,0,.3);K.rotation.set(0,0,0);
+ const tick=now=>{const t=Math.min(1,(now-t0)/D),k=Math.min(1,t*1.5),e=t*t*(3-2*t);
+  SH.position.z=8.2-Math.min(1,t*3)*.9;
+  let ez=goal?e:Math.min(e,.93);
+  B.position.set(x*ez,.16+.7*ez+Math.sin(Math.PI*ez)*.4,7-7.4*ez);
+  if(!goal&&t>.93){const q=(t-.93)/.07;B.position.set(x*.93+q*kx*.4,.8+q*.6,-.1+q*1.6);}
+  K.position.x=kx*k;K.position.y=Math.sin(k*Math.PI)*.35;K.rotation.z=-(kx/2.4)*.9*k;
+  if(t<1)requestAnimationFrame(tick);else{$('duelBanner').textContent=goal?'⚽ TOOOR!':'🧤 GEHALTEN!';setTimeout(()=>{$('duelBanner').textContent='';res();},1100);}};
+ requestAnimationFrame(tick);});}
+function hud(d,sc,txt){$('duelScore').textContent=d.a.name+' '+sc.a+' : '+sc.b+' '+(d.b?.name||'?');$('duelInfo').textContent=txt||'';}
+function openDuel(id){
+ duelId=id;duelOpenFlag=true;const d=duels[id];if(d)for(let i=0;i<revCount(d);i++)anim.add(id+':'+i);
+ $('duelModal').classList.add('on');$('duelInfo').textContent='Lade 3D …';
+ loadThree().then(()=>{if(!three)initScene();resize();loop();duelStep();}).catch(()=>{$('duelInfo').textContent='3D konnte nicht geladen werden (Internetverbindung prüfen).';});
+}
+function closeDuel(){duelOpenFlag=false;duelId=null;$('duelModal').classList.remove('on');}
+async function duelStep(){
+ if(!duelOpenFlag||!duelId)return;if(stepBusy){stepAgain=true;return;}
+ stepBusy=true;try{do{stepAgain=false;await stepOnce();}while(stepAgain);}catch(e){}finally{stepBusy=false;}
+}
+async function pickDir(dir,k){
+ const d=duels[duelId],m=dRole(d);if(!d||!m)return;$('duelBtns').innerHTML='';
+ const salt=Array.from(crypto.getRandomValues(new Uint32Array(2))).join('-');
+ try{localStorage.setItem('pk_'+duelId+'_'+k,JSON.stringify({d:dir,s:salt}));}catch(e){}
+ const h=await hash(duelId+'|'+k+'|'+dir+'|'+salt);
+ await update(path('duels/'+duelId),{['c/'+k+'/'+m]:h,lastAt:Date.now()});
+}
+async function stepOnce(){
+ const d=duels[duelId];if(!d||!dRole(d)||!three){if(duelOpenFlag&&!dRole(d))closeDuel();return;}
+ const m=dRole(d),o=m==='a'?'b':'a',B=$('duelBtns');
+ if(d.state==='open'){hud(d,{a:0,b:0},'Warte auf einen Gegner …');B.innerHTML='';return;}
+ const c=d.c||{},r=d.r||{},k=revCount(d),sc={a:0,b:0};let cheat=null;
+ for(let i=0;i<k;i++){
+  const s=kShooter(i),kp=s==='a'?'b':'a',sd=r[i][s].d,kd=r[i][kp].d;
+  for(const x of ['a','b']){if((await hash(duelId+'|'+i+'|'+r[i][x].d+'|'+r[i][x].s))!==(c[i]||{})[x])cheat=cheat||x;}
+  const goal=sd!==kd;if(goal)sc[s]++;
+  const key=duelId+':'+i;
+  if(!anim.has(key)){anim.add(key);B.innerHTML='';hud(d,sc,'Elfmeter '+(i+1)+' von 10');await playKick(sd,kd,goal);}
+ }
+ if(d.state!=='live'){B.innerHTML='';const w=d.winner;
+  hud(d,sc,d.state==='cancelled'?'Duell abgebrochen – Einsatz kommt zurück.':w==='draw'?'🤝 Unentschieden – beide Einsätze kommen zurück.':w===m?'🏆 DU GEWINNST BEIDE TOKENS!':'😢 Verloren – der Gegner bekommt beide Tokens.');return;}
+ if(cheat||k>=10){const winner=cheat?(cheat==='a'?'b':'a'):sc.a>sc.b?'a':sc.b>sc.a?'b':'draw';
+  await runTransaction(path('duels/'+duelId),cur=>cur&&cur.state==='live'?{...cur,state:'done',winner}:undefined);return;}
+ const myC=(c[k]||{})[m],opC=(c[k]||{})[o],myR=(r[k]||{})[m],shoot=kShooter(k)===m;
+ hud(d,sc,'Elfmeter '+(k+1)+' von 10 · '+(shoot?'DU SCHIESST – wohin?':'DU BIST TORWART – wohin springst du?'));
+ if(!myC){B.innerHTML='';DIRS.forEach(dir=>{const b=document.createElement('button');b.textContent=DL[dir];b.onclick=()=>pickDir(dir,k);B.append(b);});return;}
+ if(opC&&!myR){let st=null;try{st=JSON.parse(localStorage.getItem('pk_'+duelId+'_'+k)||'null');}catch(e){}
+  if(st)await update(path('duels/'+duelId),{['r/'+k+'/'+m]:st,lastAt:Date.now()});return;}
+ B.innerHTML='';$('duelInfo').textContent+=' – Warte auf den Gegner …';
+ if(Date.now()-(d.lastAt||0)>45000){const b=document.createElement('button');b.className='secondary';b.textContent='GEGNER WEG – SIEG BEANSPRUCHEN';
+  b.onclick=()=>runTransaction(path('duels/'+duelId),cur=>cur&&cur.state==='live'&&Date.now()-(cur.lastAt||0)>45000?{...cur,state:'done',winner:m}:undefined);B.append(b);}
+}
+$('duelCreate').onclick=duelCreate;$('duelClose').onclick=closeDuel;window.addEventListener('resize',resize);
+$('duelToggle').onclick=async()=>{if(role!=='admin'||!isOwner)return;await update(path('settings/duel'),{on:!dOn()});};
+setInterval(()=>{if(duelOpenFlag)duelStep();},5000);
+// ===== ENDE PENALTY PVP =====
+
 // ===== SPIELER-SHOP & EVENT-ABLÄUFE =====
 let myItems={},myBudget=0;
 const hasItem=id=>Number(myItems[id]||player?.shopItems?.[id]||0)>0;
@@ -1334,7 +1466,7 @@ async function shopBuy(id){
 }
 function watchChatShop(){
  unsubs.push(onValue(path('chat'),s=>{chatAll=s.val()||{};renderChat();}));
- unsubs.push(onValue(path('settings'),()=>{renderShop();renderShopPlayer();renderFuse();}));
+ unsubs.push(onValue(path('settings'),()=>{renderShop();renderShopPlayer();renderFuse();renderDuelLobby();}));unsubs.push(onValue(path('duels'),s=>{duels=s.val()||{};renderDuelLobby();duelStep();settleDuels();}));
 }
 $('chatSend').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 $('shopAddBtn').onclick=shopAdd;
@@ -1391,7 +1523,7 @@ function renderComeback(){
 }
 function watchComeback(){
  watchChatShop();
- unsubs.push(onValue(path('players/'+uid),s=>{const v=s.val()||{};cbState=v.comebackGift||null;cbTitle=v.title||'';myItems=v.shopItems||{};setBudgetUI(v.budget);myInv=v.inventory||{};myFuse=v.fuse||null;renderShopPlayer();renderFuse();renderComeback();}));
+ unsubs.push(onValue(path('players/'+uid),s=>{const v=s.val()||{};cbState=v.comebackGift||null;cbTitle=v.title||'';myItems=v.shopItems||{};setBudgetUI(v.budget);myInv=v.inventory||{};myFuse=v.fuse||null;renderShopPlayer();renderFuse();renderDuelLobby();renderComeback();}));
 }
 async function grantComeback(){
  if(role!=='admin'||!isOwner)return msg('cbAdminMsg','Nur der Hauptadmin darf das.');
