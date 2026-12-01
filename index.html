@@ -213,6 +213,7 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 <div id="app" class="hidden">
 <section class="panel"><div class="row"><div><b id="hello">Willkommen!</b><div class="muted" id="playerMeta"></div></div><button class="secondary small" id="logoutBtn">Abmelden</button></div>
 <div class="cards"><div class="mini"><b>Deine Öffnungen</b><div id="opens">0 / 3</div></div><div class="mini"><b>Deine Tokens</b><div id="tokenCount">0</div></div><div class="mini"><b>Shop-Budget</b><div id="budgetTop">0</div></div><div class="mini"><b>Globales Glück</b><div id="luckLabel">1×</div></div><div class="mini"><b>Power Hours</b><div id="powerLabel">Inaktiv</div></div><div class="mini"><b>Event</b><div id="eventLabel">Keins aktiv</div></div></div></section>
+<section class="panel hidden" id="fusePanel"><b>⚙️ FUSE MACHINE</b><div class="muted">Lege 3 Tokens ein. Was herauskommt, hängt von den eingelegten Tokens ab.</div><div class="row"><select id="fuseSlot0"></select><select id="fuseSlot1"></select><select id="fuseSlot2"></select></div><div class="row"><button id="fuseStart">FUSION STARTEN</button><button id="fuseCollect" class="secondary hidden">ABHOLEN</button></div><div id="fuseStatus" class="muted"></div><div id="fuseMsg" class="hint"></div></section>
 <section class="panel" id="shopPlayer">
 <h2>🛒 Event-Shop</h2>
 <p class="muted">Für alle Spieler. Mit Budgetpunkten kaufen (1 Punkt pro geöffnetem Geschenk).</p>
@@ -242,6 +243,7 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 <button type="button" class="admin-nav-btn" data-target="admin-actions">🎁 Aktionen</button>
 <button type="button" class="admin-nav-btn" data-target="admin-shop">🛒 Shop</button>
 </nav>
+<div id="fuseAdminBox" class="hidden"><h3>⚙️ FUSE MACHINE</h3><div class="muted" id="fuseAdminInfo"></div><div class="row"><button id="fuseToggle" class="secondary">AN / AUS</button><button id="fuseMinutes" class="secondary">DAUER ÄNDERN</button></div></div>
 <div id="shopPanel" class="hidden">
 <h3 id="admin-shop" class="admin-section-title">🛒 Shop-Verwaltung</h3>
 <p class="muted">Ein Klick = Produkt ist im Event-Shop für alle Spieler. Danach Preis/Bestand anpassen.</p>
@@ -284,7 +286,7 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 </section>
 <section class="panel hidden" id="specialPanel"><h2>⭐ Besonderer Spieler</h2><p class="muted">Dauerhaft 2× Glück. Du kannst nur Geschenke verschenken, die du selbst besitzt.</p></section>
 </div>
-<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 30.11.2026 Taco-Sound</div>
+<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 01.12.2026 Fuse Machine</div>
 </main>
 <div id="cbModal" class="lockpage" style="z-index:1050;background:#000d"><div class="lockbox"><div class="brand">🏆 LEGENDARY COMEBACK GIFT</div><p id="cbText">Wähle eine Karte.</p><div class="row" id="cbCards" style="justify-content:center"><button class="cbcard">❓</button><button class="cbcard">❓</button><button class="cbcard">❓</button></div><button class="secondary" id="cbClose" style="margin-top:14px">SCHLIESSEN</button></div></div>
 <div id="lockPage" class="lockpage" role="alertdialog" aria-live="assertive">
@@ -530,7 +532,7 @@ function updateHeader(){
  $('powerLabel').textContent=isPower()?'AKTIV':'Inaktiv';$('luckLabel').textContent=luck()+'×'+(settings.luckEnabled?' (global)':'');
  $('eventLabel').textContent=EVENT_INFO[ev]?.[0]||'Keins aktiv';$('globalStatus').textContent='ONLINE · '+(EVENT_INFO[ev]?.[0]||'Normalbetrieb')+' · Glück '+luck()+'×';
  $('playerMeta').textContent=role==='special'?'Besonderer Spieler · 2× Glück':role==='admin'?'Hauptadmin':role==='quarterAdmin'?'Viertel-Admin · '+(roleName||name):role==='halfAdmin'?'Halb-Admin · '+(roleName||name):role==='messageMan'?'Message Man':'Spieler';
- renderBoxes();renderServerControl();renderComeback();renderShop();
+ renderBoxes();renderServerControl();renderComeback();renderShop();renderFuse();
 }
 function renderInventory(){
  const inv=player?.inventory||{};$('tokenCount').textContent=Object.values(inv).reduce((a,b)=>a+Number(b||0),0);
@@ -1027,6 +1029,73 @@ async function registerAdminRole(kind){
  msg('adminMsg',half?'Halb-Admin-Code(s) gespeichert. Die Spieler müssen nur ihren Code im Rollen-Zugang eingeben.':'Viertel-Admin-Code gespeichert. Der Spieler muss nur seinen Code im Rollen-Zugang eingeben.');
 }
 
+// ===== FUSE MACHINE =====
+let myInv={},myFuse=null,fuseBusy=false;
+const fuseCfg=()=>({on:settings.fuse?.on!==false,minutes:Math.max(1,Number(settings.fuse?.minutes)||5)});
+function fuseResultTable(ids){
+ const idx=ids.map(id=>PRIZES.findIndex(p=>p.id===id)).sort((a,b)=>a-b),bi=idx[1],used=new Set(ids),cand=[];
+ for(let i=bi-1;i>=0&&cand.length<3;i--){const id=PRIZES[i].id;if(id==='football'||used.has(id))continue;cand.push(id);}
+ const pct=[30,15,5],t=cand.map((id,k)=>[id,pct[k]]),sum=t.reduce((a,x)=>a+x[1],0);
+ t.unshift([PRIZES[bi].id,100-sum]);return t;
+}
+function renderFuse(){
+ const box=$('fusePanel');if(!box)return;const c=fuseCfg();
+ show('fusePanel',!!uid&&c.on);show('fuseAdminBox',role==='admin');
+ $('fuseAdminInfo').textContent='Status: '+(c.on?'AN':'AUS')+' · Dauer: '+c.minutes+' Min.';
+ const running=myFuse&&myFuse.state==='running';
+ [0,1,2].forEach(i=>{const sel=$('fuseSlot'+i),old=sel.value;sel.innerHTML='';sel.disabled=!!running;
+  const o0=document.createElement('option');o0.value='';o0.textContent='Slot '+(i+1)+' …';sel.append(o0);
+  PRIZES.forEach(p=>{if(p.id==='football')return;const n=Number(myInv[p.id]||0);if(n>0){const o=document.createElement('option');o.value=p.id;o.textContent=p.emoji+' '+p.name+' (×'+n+')';sel.append(o);}});
+  if([...sel.options].some(o=>o.value===old))sel.value=old;});
+ $('fuseStart').disabled=!!running;tickFuse();
+}
+function tickFuse(){
+ const st=$('fuseStatus'),cb=$('fuseCollect');if(!st)return;
+ if(!(myFuse&&myFuse.state==='running')){st.textContent='';cb.classList.add('hidden');return;}
+ const left=Math.max(0,myFuse.endsAt-Date.now());
+ if(left>0){st.textContent='⚙️ Die Maschine arbeitet … noch '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');cb.classList.add('hidden');}
+ else{st.textContent='✅ Fertig! Hol dein Ergebnis ab.';cb.classList.remove('hidden');}
+}
+async function fuseStart(){
+ if(fuseBusy||!uid)return;
+ const ids=[0,1,2].map(i=>$('fuseSlot'+i).value);
+ if(ids.some(x=>!x))return msg('fuseMsg','Bitte alle 3 Slots füllen.');
+ if(ids.includes('football'))return msg('fuseMsg','Der Football Token kann nicht eingelegt werden.');
+ if(!fuseCfg().on)return msg('fuseMsg','Die Fuse Machine ist gerade ausgeschaltet.');
+ const table=fuseResultTable(ids);let r=Math.random()*100,res=table[0][0];for(const [id,p] of table){if(r<p){res=id;break;}r-=p;}
+ const need={};ids.forEach(id=>{need[id]=(need[id]||0)+1;});const endsAt=Date.now()+fuseCfg().minutes*60000;
+ fuseBusy=true;
+ try{
+  const tx=await runTransaction(path('players/'+uid),cur=>{
+   if(cur===null)return cur;
+   if(cur.fuse&&cur.fuse.state==='running')return;
+   const inv={...(cur.inventory||{})};
+   for(const id in need){if((Number(inv[id])||0)<need[id])return;inv[id]=Number(inv[id])-need[id];if(inv[id]<=0)delete inv[id];}
+   cur.inventory=inv;cur.fuse={state:'running',slots:ids,result:res,endsAt};return cur;
+  });
+  msg('fuseMsg',tx.committed?'Fusion gestartet! Die Tokens sind in der Maschine.':'Nicht genug Tokens, oder die Maschine läuft schon.');
+ }catch(e){msg('fuseMsg','Fehler: '+(e?.message||e));}
+ fuseBusy=false;
+}
+async function fuseCollect(){
+ if(fuseBusy||!uid)return;fuseBusy=true;
+ try{
+  const tx=await runTransaction(path('players/'+uid+'/fuse'),v=>v&&v.state==='running'&&v.endsAt<=Date.now()?{...v,state:'done'}:undefined);
+  if(!tx.committed){msg('fuseMsg','Noch nicht fertig.');fuseBusy=false;return;}
+  const res=tx.snapshot.val().result;$('fuseStatus').textContent='⚙️ Die Maschine rattert …';
+  await new Promise(r=>setTimeout(r,1500));
+  await awardPrizeTo(uid,res,1);const p=prizeById(res);
+  await remove(path('players/'+uid+'/fuse'));
+  msg('fuseMsg','🎉 Du hast '+p.emoji+' '+p.name+' erhalten!');renderInventory();
+ }catch(e){msg('fuseMsg','Fehler: '+(e?.message||e));}
+ fuseBusy=false;
+}
+$('fuseStart').onclick=fuseStart;$('fuseCollect').onclick=fuseCollect;
+$('fuseToggle').onclick=async()=>{if(role!=='admin'||!isOwner)return;await update(path('settings/fuse'),{on:!fuseCfg().on});};
+$('fuseMinutes').onclick=async()=>{if(role!=='admin'||!isOwner)return;const v=prompt('Dauer der Fuse Machine in Minuten:',String(fuseCfg().minutes));if(v===null)return;const n=Math.floor(Number(v));if(n>=1&&n<=1440)await update(path('settings/fuse'),{minutes:n});};
+setInterval(tickFuse,1000);
+// ===== ENDE FUSE MACHINE =====
+
 // ===== SPIELER-SHOP & EVENT-ABLÄUFE =====
 let myItems={},myBudget=0;
 const hasItem=id=>Number(myItems[id]||player?.shopItems?.[id]||0)>0;
@@ -1257,7 +1326,7 @@ async function shopBuy(id){
 }
 function watchChatShop(){
  unsubs.push(onValue(path('chat'),s=>{chatAll=s.val()||{};renderChat();}));
- unsubs.push(onValue(path('settings'),()=>{renderShop();renderShopPlayer();}));
+ unsubs.push(onValue(path('settings'),()=>{renderShop();renderShopPlayer();renderFuse();}));
 }
 $('chatSend').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 $('shopAddBtn').onclick=shopAdd;
@@ -1314,7 +1383,7 @@ function renderComeback(){
 }
 function watchComeback(){
  watchChatShop();
- unsubs.push(onValue(path('players/'+uid),s=>{const v=s.val()||{};cbState=v.comebackGift||null;cbTitle=v.title||'';myItems=v.shopItems||{};setBudgetUI(v.budget);renderShopPlayer();renderComeback();}));
+ unsubs.push(onValue(path('players/'+uid),s=>{const v=s.val()||{};cbState=v.comebackGift||null;cbTitle=v.title||'';myItems=v.shopItems||{};setBudgetUI(v.budget);myInv=v.inventory||{};myFuse=v.fuse||null;renderShopPlayer();renderFuse();renderComeback();}));
 }
 async function grantComeback(){
  if(role!=='admin'||!isOwner)return msg('cbAdminMsg','Nur der Hauptadmin darf das.');
