@@ -252,7 +252,7 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 <button type="button" class="admin-nav-btn" data-target="admin-actions">🎁 Aktionen</button>
 <button type="button" class="admin-nav-btn" data-target="admin-shop">🛒 Shop</button>
 </nav>
-<div id="fuseAdminBox" class="hidden"><h3>⚙️ FUSE MACHINE</h3><div class="muted" id="fuseAdminInfo"></div><div class="row"><button id="fuseToggle" class="secondary">AN / AUS</button><button id="fuseMinutes" class="secondary">DAUER ÄNDERN</button><button id="duelToggle" class="secondary">PVP AN / AUS</button></div></div>
+<div id="fuseAdminBox" class="hidden"><h3>⚙️ FUSE MACHINE</h3><div class="muted" id="fuseAdminInfo"></div><div class="row"><button id="fuseToggle" class="secondary">AN / AUS</button><button id="fuseMinutes" class="secondary">DAUER ÄNDERN</button><button id="duelToggle" class="secondary">PVP AN / AUS</button><button id="botDuelBtn" class="secondary">🤖 DUELL GEGEN BOT</button></div></div>
 <div id="shopPanel" class="hidden">
 <h3 id="admin-shop" class="admin-section-title">🛒 Shop-Verwaltung</h3>
 <p class="muted">Ein Klick = Produkt ist im Event-Shop für alle Spieler. Danach Preis/Bestand anpassen.</p>
@@ -295,7 +295,7 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 </section>
 <section class="panel hidden tabp t-more" id="specialPanel"><h2>⭐ Besonderer Spieler</h2><p class="muted">Dauerhaft 2× Glück. Du kannst nur Geschenke verschenken, die du selbst besitzt.</p></section>
 </div>
-<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 01.12.2026 Duell Realismus 3</div>
+<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 01.12.2026 Duell Bot</div>
 </main>
 <div id="cbModal" class="lockpage" style="z-index:1050;background:#000d"><div class="lockbox"><div class="brand">🏆 LEGENDARY COMEBACK GIFT</div><p id="cbText">Wähle eine Karte.</p><div class="row" id="cbCards" style="justify-content:center"><button class="cbcard">❓</button><button class="cbcard">❓</button><button class="cbcard">❓</button></div><button class="secondary" id="cbClose" style="margin-top:14px">SCHLIESSEN</button></div></div>
 <div id="duelModal" class="lockpage" style="z-index:1060;background:#050a14;padding:0;align-items:stretch"><div style="width:100%;display:flex;flex-direction:column;height:100%"><div class="row" style="padding:8px;align-items:center"><b id="duelScore"></b><button class="secondary small" id="duelHd" style="flex:0 0 auto">🎬 HD</button><button class="secondary small" id="duelSnd" style="flex:0 0 auto">🔊</button><button class="secondary small" id="duelClose" style="flex:0 0 auto">✕</button></div><canvas id="duelCanvas" style="width:100%;flex:1;min-height:0"></canvas><div id="duelBanner" style="text-align:center;font-weight:900;font-size:24px;min-height:32px;color:var(--gold)"></div><div id="duelInfo" class="muted" style="text-align:center;padding:0 8px"></div><div class="row" id="duelBtns" style="padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px))"></div></div></div>
@@ -1116,6 +1116,25 @@ const takeOne=async id=>{const tx=await runTransaction(path('players/'+uid+'/inv
 const revCount=d=>{const r=d.r||{};let k=0;while(r[k]&&r[k].a&&r[k].b)k++;return k;};
 const loadThree=()=>window.THREE?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=ok;s.onerror=no;document.head.append(s);});
 const loadPost=()=>(window.THREE&&THREE.EffectComposer?Promise.resolve():(async()=>{const base='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';for(const f of ['shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js']){await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=base+f;sc.onload=ok;sc.onerror=no;document.head.append(sc);});}})()).catch(()=>{});
+let botToken=0;
+async function botDuel(){
+ if(role!=='admin'||!isOwner)return;
+ const run=++botToken;audioInit();duelOpenFlag=true;duelId='__bot';
+ $('duelModal').classList.add('on');$('duelInfo').textContent='Lade 3D …';$('duelBtns').innerHTML='';
+ try{await loadThree();await loadPost();}catch(e){$('duelInfo').textContent='3D konnte nicht geladen werden (Internet prüfen).';return;}
+ if(run!==botToken)return;
+ if(!three)initScene();if(three.rain)three.rain.visible=Math.random()<.4;resize();loop();
+ const d={a:{name:name||'Du'},b:{name:'BOT'}},sc={a:0,b:0},B=$('duelBtns');
+ for(let k=0;k<10;k++){
+  const mine=kShooter(k)==='a';
+  hud(d,sc,'Elfmeter '+(k+1)+' von 10 · '+(mine?'DU SCHIESST – wohin?':'DU BIST TORWART – wohin springst du?'));
+  const pick=await new Promise(ok=>{B.innerHTML='';DIRS.forEach(dir=>{const b=document.createElement('button');b.textContent=DL[dir];b.onclick=()=>{B.innerHTML='';ok(dir);};B.append(b);});});
+  if(run!==botToken)return;
+  const bot=DIRS[Math.floor(Math.random()*3)],sd=mine?pick:bot,kd=mine?bot:pick,goal=sd!==kd;if(goal)sc[mine?'a':'b']++;
+  hud(d,sc,'Elfmeter '+(k+1)+' von 10');await playKick(sd,kd,goal);if(run!==botToken)return;if(goal){await playKick(sd,kd,goal,1,true);if(run!==botToken)return;}
+ }
+ hud(d,sc,sc.a>sc.b?'🏆 DU GEWINNST gegen den Bot!':sc.b>sc.a?'😢 Der Bot gewinnt.':'🤝 Unentschieden.');
+}
 function renderDuelLobby(){
  const P=$('duelPanel');if(!P)return;show('duelPanel',!!uid&&dOn());
  const sel=$('duelStake'),old=sel.value;sel.innerHTML='';
@@ -1221,14 +1240,20 @@ function initScene(){
  const flash=[];for(let i=0;i<26;i++){const r=Math.floor(Math.random()*8),m=add(new T.PlaneGeometry(.55,.55),MB(0xffffff),-18+Math.random()*36,1.9+r,-12-r*1.05+.3);m.visible=false;flash.push(m);}
  const K=human(T,0xf5c518,0x222222,0xe0b08a,0x2a1a10,0xf5c518,0xff7a1a),SH=human(T,0x2f6bff,0xffffff,0xd9a47c,0x111111,0xffffff,0xd9a47c);S.add(K);S.add(SH);SH.rotation.y=Math.PI;
  const B=soccerBall(T);B.position.set(0,.11,11);B.castShadow=true;S.add(B);
+const bc=document.createElement('canvas');bc.width=512;bc.height=128;const bx=bc.getContext('2d'),bTex=new T.CanvasTexture(bc);bTex.encoding=T.sRGBEncoding;
+ const drawBoard=(a,sa,b,sb)=>{bx.fillStyle='#0b1220';bx.fillRect(0,0,512,128);bx.fillStyle='#f0c75a';bx.font='bold 28px sans-serif';bx.textAlign='center';bx.fillText('PENALTY DUELL',256,32);bx.fillStyle='#fff';bx.font='bold 38px sans-serif';bx.fillText(String(a).slice(0,9)+'  '+sa+' : '+sb+'  '+String(b).slice(0,9),256,88);bTex.needsUpdate=true;};
+ drawBoard('-',0,'-',0);add(new T.PlaneGeometry(10,2.5),new T.MeshBasicMaterial({map:bTex}),0,4.2,-11.7);
+ const RN=900,rp=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=-12+Math.random()*24,y=Math.random()*14,z=-4+Math.random()*21;rp.set([x,y,z,x,y-.5,z],i*6);}
+ const rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(rp,3));const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:0xaabbcc,transparent:true,opacity:.35}));rain.visible=false;rain.frustumCulled=false;S.add(rain);
+ const rainStep=()=>{if(!rain.visible)return;for(let i=0;i<RN;i++){let y=rp[i*6+1]-.5;if(y<0)y=14;rp[i*6+1]=y;rp[i*6+4]=y-.5;}rg.attributes.position.needsUpdate=true;};
  let comp=null,fs=null;
  try{if(T.EffectComposer){const FS={uniforms:{tDiffuse:{value:null},time:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader:'uniform sampler2D tDiffuse;uniform float time;varying vec2 vUv;float rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233))+time)*43758.5453);}void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;c=vec3(1.0)-exp(-c*1.25);c=pow(c,vec3(1.0/2.2));float d=distance(vUv,vec2(.5));c*=smoothstep(.95,.35,d);c+=(rnd(vUv)-.5)*.045;gl_FragColor=vec4(c,1.0);}'};
   comp=new T.EffectComposer(R);comp.setPixelRatio(Math.min(devicePixelRatio||1,1.5));comp.addPass(new T.RenderPass(S,C));comp.addPass(new T.UnrealBloomPass(new T.Vector2(256,256),.45,.5,.9));fs=new T.ShaderPass(FS);fs.renderToScreen=true;comp.addPass(fs);}}catch(e){comp=null;fs=null;}
- three={R,S,C,K,B,SH,crowd,bulge,flash,comp,fs,hd:!!comp};
+ three={R,S,C,K,B,SH,crowd,bulge,flash,comp,fs,hd:!!comp,drawBoard,rain,rainStep};
 }
 function resize(){if(!three)return;const c=$('duelCanvas'),w=c.clientWidth||320,h=c.clientHeight||320;three.R.setSize(w,h,false);if(three.comp)three.comp.setSize(w,h);three.C.aspect=w/h;three.C.updateProjectionMatrix();}
-function loop(){if(!three||!duelOpenFlag)return;if(three.comp&&three.hd){three.fs.uniforms.time.value=(performance.now()/1000)%100;three.comp.render();}else three.R.render(three.S,three.C);requestAnimationFrame(loop);}
+function loop(){if(!three||!duelOpenFlag)return;if(three.rainStep)three.rainStep();if(three.comp&&three.hd){three.fs.uniforms.time.value=(performance.now()/1000)%100;three.comp.render();}else three.R.render(three.S,three.C);requestAnimationFrame(loop);}
 function playKick(sd,kd,goal,cam,quiet){return new Promise(res=>{
  const {K,B,SH,C,crowd,bulge}=three,t0=performance.now(),x=DX[sd],kx=DX[kd],yT=sd==='mid'?.9:1.55,S0=SH.userData,K0=K.userData;
  const ease=u=>u*u*(3-2*u),cl=u=>Math.max(0,Math.min(1,u));let kicked=false,fin=false;
@@ -1252,21 +1277,21 @@ function playKick(sd,kd,goal,cam,quiet){return new Promise(res=>{
   const k=ease(cl((t-1100)/650));
   if(k>0){K.position.x=kx*k;K.position.y=Math.sin(k*Math.PI*.9)*(kd==='mid'?.7:.45);K.rotation.z=kx===0?0:-Math.sign(kx)*1.2*k;K0.lU.rotation.x=K0.rU.rotation.x=-Math.PI*.95*k;K0.lU.rotation.z=-.55*(1-k);K0.rU.rotation.z=.55*(1-k);K0.lF.rotation.x=K0.rF.rotation.x=-.5*(1-k);K0.lT.rotation.x=K0.rT.rotation.x=-.3-.5*k*(kd==='mid'?1:0);}
   if(cam===1){C.position.set(8.5-2.5*ease(cl(t/3300)),1.5,8);C.lookAt(B.position.x*.5,1,B.position.z*.5+.6);}else{const e2=ease(cl((t-1000)/1000));C.position.set(.8*e2,2.1-.45*e2,17.5-5.3*e2);C.lookAt(x*.5*e2,1.2,0);}
-  three.flash.forEach(m=>{m.visible=goal&&t>=1950&&t<3300&&Math.random()>.82;});
+  three.flash.forEach(m=>{m.visible=goal&&t>=1950&&t<3300&&Math.random()>.82;});if(goal&&cam!==1&&t>=1950&&t<2250){C.position.x+=Math.sin(t/18)*.04;C.position.y+=Math.cos(t/22)*.03;}
   if(t>=1950&&!fin){fin=true;if(!quiet){sfx(goal?'cheer':'groan');$('duelBanner').textContent=goal?'⚽ TOOOR!':'🧤 GEHALTEN!';}}
   crowd.position.y=goal&&t>=1950&&t<3250?Math.abs(Math.sin((t-1950)/120))*.18:0;
   if(t<3700)requestAnimationFrame(tick);
   else{$('duelBanner').textContent='';crowd.position.y=0;bulge(0,0,1);C.position.set(0,2.1,17.5);C.lookAt(0,1.3,0);SH.position.set(-1.7,0,15.2);run(S0,0,0);K0.hips.position.y=.95;res();}};
  requestAnimationFrame(tick);});}
-function hud(d,sc,txt){$('duelScore').textContent=d.a.name+' '+sc.a+' : '+sc.b+' '+(d.b?.name||'?');$('duelInfo').textContent=txt||'';}
+function hud(d,sc,txt){if(three&&three.drawBoard)three.drawBoard(d.a.name,sc.a,d.b?.name||'?',sc.b);$('duelScore').textContent=d.a.name+' '+sc.a+' : '+sc.b+' '+(d.b?.name||'?');$('duelInfo').textContent=txt||'';}
 function openDuel(id){
  audioInit();duelId=id;duelOpenFlag=true;const d=duels[id];if(d)for(let i=0;i<revCount(d);i++)anim.add(id+':'+i);
  $('duelModal').classList.add('on');$('duelInfo').textContent='Lade 3D …';
- loadThree().then(loadPost).then(()=>{if(!three)initScene();resize();loop();duelStep();}).catch(()=>{$('duelInfo').textContent='3D konnte nicht geladen werden (Internetverbindung prüfen).';});
+ loadThree().then(loadPost).then(()=>{if(!three)initScene();if(three.rain)three.rain.visible=Math.random()<.4;resize();loop();duelStep();}).catch(()=>{$('duelInfo').textContent='3D konnte nicht geladen werden (Internetverbindung prüfen).';});
 }
-function closeDuel(){duelOpenFlag=false;duelId=null;$('duelModal').classList.remove('on');}
+function closeDuel(){botToken++;duelOpenFlag=false;duelId=null;$('duelModal').classList.remove('on');}
 async function duelStep(){
- if(!duelOpenFlag||!duelId)return;if(stepBusy){stepAgain=true;return;}
+ if(!duelOpenFlag||!duelId||duelId==='__bot')return;if(stepBusy){stepAgain=true;return;}
  stepBusy=true;try{do{stepAgain=false;await stepOnce();}while(stepAgain);}catch(e){}finally{stepBusy=false;}
 }
 async function pickDir(dir,k){
@@ -1301,7 +1326,7 @@ async function stepOnce(){
  if(Date.now()-(d.lastAt||0)>45000){const b=document.createElement('button');b.className='secondary';b.textContent='GEGNER WEG – SIEG BEANSPRUCHEN';
   b.onclick=()=>runTransaction(path('duels/'+duelId),cur=>cur&&cur.state==='live'&&Date.now()-(cur.lastAt||0)>45000?{...cur,state:'done',winner:m}:undefined);B.append(b);}
 }
-$('duelCreate').onclick=duelCreate;$('duelClose').onclick=closeDuel;$('duelHd').onclick=()=>{if(three&&three.comp){three.hd=!three.hd;$('duelHd').textContent=three.hd?'🎬 HD':'⚡ Schnell';}};$('duelSnd').onclick=()=>{snd=!snd;$('duelSnd').textContent=snd?'🔊':'🔇';};window.addEventListener('resize',resize);
+$('duelCreate').onclick=duelCreate;$('duelClose').onclick=closeDuel;$('botDuelBtn').onclick=botDuel;$('duelHd').onclick=()=>{if(three&&three.comp){three.hd=!three.hd;$('duelHd').textContent=three.hd?'🎬 HD':'⚡ Schnell';}};$('duelSnd').onclick=()=>{snd=!snd;$('duelSnd').textContent=snd?'🔊':'🔇';};window.addEventListener('resize',resize);
 $('duelToggle').onclick=async()=>{if(role!=='admin'||!isOwner)return;await update(path('settings/duel'),{on:!dOn()});};
 setInterval(()=>{if(duelOpenFlag)duelStep();},5000);
 // ===== ENDE PENALTY PVP =====
