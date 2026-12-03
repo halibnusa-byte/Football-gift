@@ -295,7 +295,7 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 </section>
 <section class="panel hidden tabp t-more" id="specialPanel"><h2>⭐ Besonderer Spieler</h2><p class="muted">Dauerhaft 2× Glück. Du kannst nur Geschenke verschenken, die du selbst besitzt.</p></section>
 </div>
-<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 03.12.2026 Modell-Diagnose 2</div>
+<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 03.12.2026 Modell-Diagnose 3</div>
 </main>
 <div id="cbModal" class="lockpage" style="z-index:1050;background:#000d"><div class="lockbox"><div class="brand">🏆 LEGENDARY COMEBACK GIFT</div><p id="cbText">Wähle eine Karte.</p><div class="row" id="cbCards" style="justify-content:center"><button class="cbcard">❓</button><button class="cbcard">❓</button><button class="cbcard">❓</button></div><button class="secondary" id="cbClose" style="margin-top:14px">SCHLIESSEN</button></div></div>
 <div id="duelModal" class="lockpage" style="z-index:1060;background:#050a14;padding:0;align-items:stretch"><div style="width:100%;display:flex;flex-direction:column;height:100%"><div class="row" style="padding:8px;align-items:center"><b id="duelScore"></b><button class="secondary small" id="duelRig" style="flex:0 0 auto">🧍 Modell</button><button class="secondary small" id="duelHd" style="flex:0 0 auto">🎬 HD</button><button class="secondary small" id="duelSnd" style="flex:0 0 auto">🔊</button><button class="secondary small" id="duelClose" style="flex:0 0 auto">✕</button></div><canvas id="duelCanvas" style="width:100%;flex:1;min-height:0"></canvas><div id="duelBanner" style="text-align:center;font-weight:900;font-size:24px;min-height:32px;color:var(--gold)"></div><div id="duelInfo" class="muted" style="text-align:center;padding:0 8px"></div><div class="row" id="duelBtns" style="padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px))"></div></div></div>
@@ -1141,7 +1141,12 @@ async function loadRig(){
   const T=THREE;
   if(!T.FBXLoader){for(const f of ['libs/fflate.min.js','loaders/FBXLoader.js'])await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/'+f;sc.onload=ok;sc.onerror=no;document.head.append(sc);});}
   const ld=new T.FBXLoader(),load=u=>new Promise((ok,no)=>ld.load(u,ok,undefined,()=>no(new Error('Datei fehlt: '+u))));
-  const [b1,b2,sa,ia,hl,hr,ca]=await Promise.all(['Y_Bot.fbx','Y_Bot.fbx','Strike_Foward_Jog.fbx','Goalkeeper_Idle.fbx','Goalkeeper_hecht_link.fbx','Goalkeeper_hecht_rechts.fbx','Goalkeeper_Catch.fbx'].map(load));
+  const NM={body:['Y Bot.fbx','Y_Bot.fbx'],strike:['Strike Foward Jog.fbx','Strike Forward Jog.fbx','Strike_Foward_Jog.fbx','Strike_Forward_Jog.fbx'],idle:['Goalkeeper Idle.fbx','Goalkeeper_Idle.fbx'],
+   hl:['Goalkeeper hecht link.fbx','Goalkeeper hecht links.fbx','Goalkeeper_hecht_link.fbx','Goalkeeper_hecht_links.fbx','Torwart hecht links.fbx','Torwart hecht link.fbx'],
+   hr:['Torwart hecht rechts.fbx','Torwart hecht recht.fbx','Goalkeeper hecht rechts.fbx','Goalkeeper_hecht_rechts.fbx','Torwart_hecht_rechts.fbx'],
+   ca:['Torwartfang (1).fbx','Torwartfang.fbx','Goalkeeper Catch.fbx','Goalkeeper_Catch.fbx']};
+  const loadAny=async l=>{for(const n of l){try{return await load(n);}catch(e){}}throw new Error('Datei fehlt: '+l[0]);};
+  const [b1,b2,sa,ia,hl,hr,ca]=await Promise.all([NM.body,NM.body,NM.strike,NM.idle,NM.hl,NM.hr,NM.ca].map(loadAny));
   const fix=g=>{const c=g.animations[0];c.tracks.forEach(t=>{t.name=t.name.replace(/^mixamorig\d+/,'mixamorig');if(t.name==='mixamorigHips.position'){const v=t.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}});return c;};
   const tint=(m,c1,c2)=>m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{mt.color.set(/joint/i.test(mt.name)?c2:c1);});}});
   const fit=m=>{const bx=new T.Box3().setFromObject(m),h=bx.max.y-bx.min.y;m.scale.setScalar(h>0?1.8/h:.01);};
