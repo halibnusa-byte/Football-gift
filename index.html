@@ -295,10 +295,10 @@ body.event-omer .gift:not(.opened),body.event-sefa .gift:not(.opened),body.event
 </section>
 <section class="panel hidden tabp t-more" id="specialPanel"><h2>⭐ Besonderer Spieler</h2><p class="muted">Dauerhaft 2× Glück. Du kannst nur Geschenke verschenken, die du selbst besitzt.</p></section>
 </div>
-<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 01.12.2026 Duell Bot</div>
+<div class="foot">FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA · Privates Fanprojekt · Keine Käufe · Keine echten Geldpreise · Version 03.12.2026 Echte Spielermodelle</div>
 </main>
 <div id="cbModal" class="lockpage" style="z-index:1050;background:#000d"><div class="lockbox"><div class="brand">🏆 LEGENDARY COMEBACK GIFT</div><p id="cbText">Wähle eine Karte.</p><div class="row" id="cbCards" style="justify-content:center"><button class="cbcard">❓</button><button class="cbcard">❓</button><button class="cbcard">❓</button></div><button class="secondary" id="cbClose" style="margin-top:14px">SCHLIESSEN</button></div></div>
-<div id="duelModal" class="lockpage" style="z-index:1060;background:#050a14;padding:0;align-items:stretch"><div style="width:100%;display:flex;flex-direction:column;height:100%"><div class="row" style="padding:8px;align-items:center"><b id="duelScore"></b><button class="secondary small" id="duelHd" style="flex:0 0 auto">🎬 HD</button><button class="secondary small" id="duelSnd" style="flex:0 0 auto">🔊</button><button class="secondary small" id="duelClose" style="flex:0 0 auto">✕</button></div><canvas id="duelCanvas" style="width:100%;flex:1;min-height:0"></canvas><div id="duelBanner" style="text-align:center;font-weight:900;font-size:24px;min-height:32px;color:var(--gold)"></div><div id="duelInfo" class="muted" style="text-align:center;padding:0 8px"></div><div class="row" id="duelBtns" style="padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px))"></div></div></div>
+<div id="duelModal" class="lockpage" style="z-index:1060;background:#050a14;padding:0;align-items:stretch"><div style="width:100%;display:flex;flex-direction:column;height:100%"><div class="row" style="padding:8px;align-items:center"><b id="duelScore"></b><button class="secondary small" id="duelRig" style="flex:0 0 auto">🧍 Modell</button><button class="secondary small" id="duelHd" style="flex:0 0 auto">🎬 HD</button><button class="secondary small" id="duelSnd" style="flex:0 0 auto">🔊</button><button class="secondary small" id="duelClose" style="flex:0 0 auto">✕</button></div><canvas id="duelCanvas" style="width:100%;flex:1;min-height:0"></canvas><div id="duelBanner" style="text-align:center;font-weight:900;font-size:24px;min-height:32px;color:var(--gold)"></div><div id="duelInfo" class="muted" style="text-align:center;padding:0 8px"></div><div class="row" id="duelBtns" style="padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px))"></div></div></div>
 <div id="lockPage" class="lockpage" role="alertdialog" aria-live="assertive">
 <div class="lockbox">
 <div class="brand">⚽ FOOTBALL GIFT CHALLENGE – THE COMEBACK ERA 🎁</div>
@@ -1123,7 +1123,7 @@ async function botDuel(){
  $('duelModal').classList.add('on');$('duelInfo').textContent='Lade 3D …';$('duelBtns').innerHTML='';
  try{await loadThree();await loadPost();}catch(e){$('duelInfo').textContent='3D konnte nicht geladen werden (Internet prüfen).';return;}
  if(run!==botToken)return;
- if(!three)initScene();if(three.rain)three.rain.visible=Math.random()<.4;resize();loop();
+ if(!three)initScene();await loadRig();if(three.rain)three.rain.visible=Math.random()<.4;resize();loop();
  const d={a:{name:name||'Du'},b:{name:'BOT'}},sc={a:0,b:0},B=$('duelBtns');
  for(let k=0;k<10;k++){
   const mine=kShooter(k)==='a';
@@ -1134,6 +1134,30 @@ async function botDuel(){
   hud(d,sc,'Elfmeter '+(k+1)+' von 10');await playKick(sd,kd,goal);if(run!==botToken)return;if(goal){await playKick(sd,kd,goal,1,true);if(run!==botToken)return;}
  }
  hud(d,sc,sc.a>sc.b?'🏆 DU GEWINNST gegen den Bot!':sc.b>sc.a?'😢 Der Bot gewinnt.':'🤝 Unentschieden.');
+}
+async function loadRig(){
+ if(three.rig!==undefined)return;three.rig=null;
+ try{
+  const T=THREE;
+  if(!T.FBXLoader){for(const f of ['libs/fflate.min.js','loaders/FBXLoader.js'])await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/'+f;sc.onload=ok;sc.onerror=no;document.head.append(sc);});}
+  const ld=new T.FBXLoader(),load=u=>new Promise((ok,no)=>ld.load(u,ok,undefined,no));
+  const [b1,b2,sa,ia,hl,hr,ca]=await Promise.all(['Y_Bot.fbx','Y_Bot.fbx','Strike_Foward_Jog.fbx','Goalkeeper_Idle.fbx','Goalkeeper_hecht_link.fbx','Goalkeeper_hecht_rechts.fbx','Goalkeeper_Catch.fbx'].map(load));
+  const fix=g=>{const c=g.animations[0];c.tracks.forEach(t=>{t.name=t.name.replace(/^mixamorig\d+/,'mixamorig');if(t.name==='mixamorigHips.position'){const v=t.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}});return c;};
+  const tint=(m,c1,c2)=>m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{mt.color.set(/joint/i.test(mt.name)?c2:c1);});}});
+  const fit=m=>{const bx=new T.Box3().setFromObject(m),h=bx.max.y-bx.min.y;m.scale.setScalar(h>0?1.8/h:.01);};
+  const G1=new T.Group(),G2=new T.Group();fit(b1);fit(b2);tint(b1,0x2f6bff,0xdddddd);tint(b2,0xf5c518,0xff7a1a);G1.add(b1);G2.add(b2);
+  const sM=new T.AnimationMixer(b1),kM=new T.AnimationMixer(b2),sC=fix(sa),iC=fix(ia),lC=fix(hl),rC=fix(hr),cC=fix(ca);
+  const sAct=sM.clipAction(sC),iAct=kM.clipAction(iC),lAct=kM.clipAction(lC),rAct=kM.clipAction(rC),cAct=kM.clipAction(cC);
+  [sAct,iAct,lAct,rAct,cAct].forEach(a=>{a.play();a.setEffectiveWeight(a===sAct||a===iAct?1:0);});
+  const rf=b1.getObjectByName('mixamorigRightFoot'),lf=b1.getObjectByName('mixamorigLeftFoot'),v=new T.Vector3(),prev={},dt=1/30;let best={s:0,t:sC.duration*.5,p:new T.Vector3()};
+  for(let t=0;t<=sC.duration;t+=dt){sAct.time=t;sM.update(0);G1.updateMatrixWorld(true);[rf,lf].forEach(f=>{f.getWorldPosition(v);const p=prev[f.id];if(p){const sp=v.distanceTo(p)/dt;if(sp>best.s)best={s:sp,t,p:v.clone()};}prev[f.id]=v.clone();});}
+  const hd=b2.getObjectByName('mixamorigHead'),hv=new T.Vector3();
+  const signOf=(act,clip)=>{[iAct,lAct,rAct,cAct].forEach(a=>a.setEffectiveWeight(a===act?1:0));act.time=clip.duration*.6;kM.update(0);G2.updateMatrixWorld(true);hd.getWorldPosition(hv);return hv.x>=0?1:-1;};
+  const sl=signOf(lAct,lC),sr=signOf(rAct,rC);[lAct,rAct,cAct].forEach(a=>a.setEffectiveWeight(0));iAct.setEffectiveWeight(1);
+  const dPlus=(sl>0&&sr<=0)?lAct:rAct,dMinus=dPlus===lAct?rAct:lAct;
+  three.rig={G1,G2,sM,kM,sAct,iAct,cAct,dPlus,dMinus,sDur:sC.duration,iDur:iC.duration,tc:best.t,fx:best.p.x,fz:best.p.z,KT:Math.max(900,best.t*1000+150)};
+  three.rigOn=true;three.S.add(G1);three.S.add(G2);three.K.visible=false;three.SH.visible=false;
+ }catch(e){three.rig=null;}
 }
 function renderDuelLobby(){
  const P=$('duelPanel');if(!P)return;show('duelPanel',!!uid&&dOn());
@@ -1255,39 +1279,46 @@ const bc=document.createElement('canvas');bc.width=512;bc.height=128;const bx=bc
 function resize(){if(!three)return;const c=$('duelCanvas'),w=c.clientWidth||320,h=c.clientHeight||320;three.R.setSize(w,h,false);if(three.comp)three.comp.setSize(w,h);three.C.aspect=w/h;three.C.updateProjectionMatrix();}
 function loop(){if(!three||!duelOpenFlag)return;if(three.rainStep)three.rainStep();if(three.comp&&three.hd){three.fs.uniforms.time.value=(performance.now()/1000)%100;three.comp.render();}else three.R.render(three.S,three.C);requestAnimationFrame(loop);}
 function playKick(sd,kd,goal,cam,quiet){return new Promise(res=>{
- const {K,B,SH,C,crowd,bulge}=three,t0=performance.now(),x=DX[sd],kx=DX[kd],yT=sd==='mid'?.9:1.55,S0=SH.userData,K0=K.userData;
- const ease=u=>u*u*(3-2*u),cl=u=>Math.max(0,Math.min(1,u));let kicked=false,fin=false;
+ const {K,B,SH,C,crowd,bulge}=three,rig=three.rigOn?three.rig:null,t0=performance.now(),x=DX[sd],kx=DX[kd],yT=sd==='mid'?.9:1.55,S0=SH.userData,K0=K.userData;
+ const ease=u=>u*u*(3-2*u),cl=u=>Math.max(0,Math.min(1,u));let kicked=false,fin=false;const KT=rig?rig.KT:1050,T1=KT+900,END=T1+1750;
  const run=(U,ph,a)=>{const s=Math.sin(ph),c=Math.cos(ph);U.lT.rotation.x=-s*.9*a;U.rT.rotation.x=s*.9*a;U.lS.rotation.x=Math.max(0,c)*a+.1;U.rS.rotation.x=Math.max(0,-c)*a+.1;U.lU.rotation.x=s*.7*a;U.rU.rotation.x=-s*.7*a;U.lF.rotation.x=-.6;U.rF.rotation.x=-.6;U.lU.rotation.z=0;U.rU.rotation.z=0;U.torso.rotation.x=.15*a;};
  const idle=(U,t)=>{U.hips.position.y=.95-.05*Math.abs(Math.sin(t/200));U.lT.rotation.x=-.3;U.rT.rotation.x=-.3;U.lS.rotation.x=.55;U.rS.rotation.x=.55;U.lU.rotation.x=-.2;U.rU.rotation.x=-.2;U.lU.rotation.z=-.55;U.rU.rotation.z=.55;U.lF.rotation.x=-.5;U.rF.rotation.x=-.5;U.torso.rotation.x=.12;};
+ 
+ const rigTick=t=>{const ts=(t-(KT-rig.tc*1000))/1000,p=Math.max(0,Math.min(1,ts/rig.tc));
+  rig.sAct.time=Math.max(0,Math.min(rig.sDur-.001,ts));rig.G1.position.set(rig.fx+1.2*(1-ease(p)),0,11+rig.fz+3*(1-ease(p)));rig.G1.rotation.y=Math.PI+Math.atan2(x,11)*.6;rig.sM.update(0);
+  const td=(t-KT-60)/1000,w=cl(td/.15),dA=kd==='mid'?rig.cAct:(kx>0?rig.dPlus:rig.dMinus),dDur=dA.getClip().duration,sp=Math.max(.6,Math.min(2,dDur*.55/((T1-KT-60)/1000)));
+  rig.iAct.time=(t/1000)%rig.iDur;rig.iAct.setEffectiveWeight(1-w);[rig.cAct,rig.dPlus,rig.dMinus].forEach(a=>a.setEffectiveWeight(a===dA?w:0));
+  dA.time=Math.max(0,Math.min(dDur-.001,td*sp));rig.G2.position.set(kx*ease(cl((t-KT)/(T1-KT))),0,.3);rig.kM.update(0);};
+ const rigReset=()=>{rig.iAct.setEffectiveWeight(1);[rig.cAct,rig.dPlus,rig.dMinus].forEach(a=>a.setEffectiveWeight(0));rig.G1.position.set(rig.fx+1.2,0,11+rig.fz+3);rig.sAct.time=0;rig.sM.update(0);rig.iAct.time=0;rig.kM.update(0);};
  B.position.set(0,.11,11);B.rotation.set(0,0,0);K.position.set(0,0,.2);K.rotation.set(0,0,0);bulge(0,0,1);if(!quiet)sfx('whistle');if(quiet)$('duelBanner').textContent='🎬 WIEDERHOLUNG';
  const tick=now=>{const t=now-t0;
-  idle(K0,t);
-  const ru=cl(t/1000);SH.position.set(-1.7+1.35*ease(ru),0,15.2-3.5*ease(ru));
-  if(t<1000)run(S0,t/95,1);
+  if(!rig)idle(K0,t);
+  const ru=cl(t/1000);if(!rig)SH.position.set(-1.7+1.35*ease(ru),0,15.2-3.5*ease(ru));
+  if(rig)rigTick(t);else if(t<1000)run(S0,t/95,1);
   else{const u=cl((t-1000)/220),f=ease(u);S0.rT.rotation.x=.9-2.4*f;S0.rS.rotation.x=1.4*(1-ease(cl(u*1.4)));S0.lT.rotation.x=-.15;S0.lS.rotation.x=.3;S0.torso.rotation.x=-.12*f;S0.lU.rotation.z=-.7;S0.rU.rotation.z=.7;S0.lU.rotation.x=0;S0.rU.rotation.x=0;SH.position.z=11.7-.6*cl((t-1000)/900);}
-  if(t>=1050&&!kicked){kicked=true;if(!quiet)sfx('kick');}
-  const u=cl((t-1050)/900),e=1-Math.pow(1-u,1.6);
-  if(t>=1050){
+  if(t>=KT&&!kicked){kicked=true;if(!quiet)sfx('kick');}
+  const u=cl((t-KT)/900),e=1-Math.pow(1-u,1.6);
+  if(t>=KT){
    if(u<1)B.position.set(x*e,.11+(yT-.11)*e+Math.sin(Math.PI*e)*.35,11-11.3*e);
-   else if(goal){const q=cl((t-1950)/320);B.position.set(x*(1+.04*q),Math.max(.11,yT*(1-q)+Math.abs(Math.sin(q*6))*.08),-.3-1.75*q);}
-   else{const q=cl((t-1950)/650);B.position.set(x+q*(kx*.3+(x>=0?1:-1)*.8),.2+Math.abs(Math.sin(q*5))*.5*(1-q),-.3+q*3.2);}
+   else if(goal){const q=cl((t-T1)/320);B.position.set(x*(1+.04*q),Math.max(.11,yT*(1-q)+Math.abs(Math.sin(q*6))*.08),-.3-1.75*q);}
+   else{const q=cl((t-T1)/650);B.position.set(x+q*(kx*.3+(x>=0?1:-1)*.8),.2+Math.abs(Math.sin(q*5))*.5*(1-q),-.3+q*3.2);}
    B.rotation.x-=.3;B.rotation.z+=.12;
   }
-  if(goal&&t>=1950){const d=t-1950;bulge(.42*(1-Math.exp(-d/70))*Math.exp(-d/900),x,yT);}
-  const k=ease(cl((t-1100)/650));
-  if(k>0){K.position.x=kx*k;K.position.y=Math.sin(k*Math.PI*.9)*(kd==='mid'?.7:.45);K.rotation.z=kx===0?0:-Math.sign(kx)*1.2*k;K0.lU.rotation.x=K0.rU.rotation.x=-Math.PI*.95*k;K0.lU.rotation.z=-.55*(1-k);K0.rU.rotation.z=.55*(1-k);K0.lF.rotation.x=K0.rF.rotation.x=-.5*(1-k);K0.lT.rotation.x=K0.rT.rotation.x=-.3-.5*k*(kd==='mid'?1:0);}
-  if(cam===1){C.position.set(8.5-2.5*ease(cl(t/3300)),1.5,8);C.lookAt(B.position.x*.5,1,B.position.z*.5+.6);}else{const e2=ease(cl((t-1000)/1000));C.position.set(.8*e2,2.1-.45*e2,17.5-5.3*e2);C.lookAt(x*.5*e2,1.2,0);}
-  three.flash.forEach(m=>{m.visible=goal&&t>=1950&&t<3300&&Math.random()>.82;});if(goal&&cam!==1&&t>=1950&&t<2250){C.position.x+=Math.sin(t/18)*.04;C.position.y+=Math.cos(t/22)*.03;}
-  if(t>=1950&&!fin){fin=true;if(!quiet){sfx(goal?'cheer':'groan');$('duelBanner').textContent=goal?'⚽ TOOOR!':'🧤 GEHALTEN!';}}
-  crowd.position.y=goal&&t>=1950&&t<3250?Math.abs(Math.sin((t-1950)/120))*.18:0;
-  if(t<3700)requestAnimationFrame(tick);
-  else{$('duelBanner').textContent='';crowd.position.y=0;bulge(0,0,1);C.position.set(0,2.1,17.5);C.lookAt(0,1.3,0);SH.position.set(-1.7,0,15.2);run(S0,0,0);K0.hips.position.y=.95;res();}};
+  if(goal&&t>=T1){const d=t-T1;bulge(.42*(1-Math.exp(-d/70))*Math.exp(-d/900),x,yT);}
+  const k=ease(cl((t-KT-50)/650));
+  if(!rig&&k>0){K.position.x=kx*k;K.position.y=Math.sin(k*Math.PI*.9)*(kd==='mid'?.7:.45);K.rotation.z=kx===0?0:-Math.sign(kx)*1.2*k;K0.lU.rotation.x=K0.rU.rotation.x=-Math.PI*.95*k;K0.lU.rotation.z=-.55*(1-k);K0.rU.rotation.z=.55*(1-k);K0.lF.rotation.x=K0.rF.rotation.x=-.5*(1-k);K0.lT.rotation.x=K0.rT.rotation.x=-.3-.5*k*(kd==='mid'?1:0);}
+  if(cam===1){C.position.set(8.5-2.5*ease(cl(t/(T1+1350))),1.5,8);C.lookAt(B.position.x*.5,1,B.position.z*.5+.6);}else{const e2=ease(cl((t-KT+50)/1000));C.position.set(.8*e2,2.1-.45*e2,17.5-5.3*e2);C.lookAt(x*.5*e2,1.2,0);}
+  three.flash.forEach(m=>{m.visible=goal&&t>=T1&&t<T1+1350&&Math.random()>.82;});if(goal&&cam!==1&&t>=T1&&t<T1+300){C.position.x+=Math.sin(t/18)*.04;C.position.y+=Math.cos(t/22)*.03;}
+  if(t>=T1&&!fin){fin=true;if(!quiet){sfx(goal?'cheer':'groan');$('duelBanner').textContent=goal?'⚽ TOOOR!':'🧤 GEHALTEN!';}}
+  crowd.position.y=goal&&t>=T1&&t<T1+1300?Math.abs(Math.sin((t-T1)/120))*.18:0;
+  if(t<END)requestAnimationFrame(tick);
+  else{$('duelBanner').textContent='';crowd.position.y=0;bulge(0,0,1);C.position.set(0,2.1,17.5);C.lookAt(0,1.3,0);SH.position.set(-1.7,0,15.2);run(S0,0,0);K0.hips.position.y=.95;if(rig)rigReset();res();}};
  requestAnimationFrame(tick);});}
 function hud(d,sc,txt){if(three&&three.drawBoard)three.drawBoard(d.a.name,sc.a,d.b?.name||'?',sc.b);$('duelScore').textContent=d.a.name+' '+sc.a+' : '+sc.b+' '+(d.b?.name||'?');$('duelInfo').textContent=txt||'';}
 function openDuel(id){
  audioInit();duelId=id;duelOpenFlag=true;const d=duels[id];if(d)for(let i=0;i<revCount(d);i++)anim.add(id+':'+i);
  $('duelModal').classList.add('on');$('duelInfo').textContent='Lade 3D …';
- loadThree().then(loadPost).then(()=>{if(!three)initScene();if(three.rain)three.rain.visible=Math.random()<.4;resize();loop();duelStep();}).catch(()=>{$('duelInfo').textContent='3D konnte nicht geladen werden (Internetverbindung prüfen).';});
+ loadThree().then(loadPost).then(async()=>{if(!three)initScene();await loadRig();if(three.rain)three.rain.visible=Math.random()<.4;resize();loop();duelStep();}).catch(()=>{$('duelInfo').textContent='3D konnte nicht geladen werden (Internetverbindung prüfen).';});
 }
 function closeDuel(){botToken++;duelOpenFlag=false;duelId=null;$('duelModal').classList.remove('on');}
 async function duelStep(){
@@ -1326,7 +1357,7 @@ async function stepOnce(){
  if(Date.now()-(d.lastAt||0)>45000){const b=document.createElement('button');b.className='secondary';b.textContent='GEGNER WEG – SIEG BEANSPRUCHEN';
   b.onclick=()=>runTransaction(path('duels/'+duelId),cur=>cur&&cur.state==='live'&&Date.now()-(cur.lastAt||0)>45000?{...cur,state:'done',winner:m}:undefined);B.append(b);}
 }
-$('duelCreate').onclick=duelCreate;$('duelClose').onclick=closeDuel;$('botDuelBtn').onclick=botDuel;$('duelHd').onclick=()=>{if(three&&three.comp){three.hd=!three.hd;$('duelHd').textContent=three.hd?'🎬 HD':'⚡ Schnell';}};$('duelSnd').onclick=()=>{snd=!snd;$('duelSnd').textContent=snd?'🔊':'🔇';};window.addEventListener('resize',resize);
+$('duelCreate').onclick=duelCreate;$('duelClose').onclick=closeDuel;$('duelRig').onclick=()=>{if(!three||!three.rig)return;three.rigOn=!three.rigOn;three.rig.G1.visible=three.rig.G2.visible=three.rigOn;three.K.visible=three.SH.visible=!three.rigOn;$('duelRig').textContent=three.rigOn?'🧍 Modell':'🧊 Figuren';};$('botDuelBtn').onclick=botDuel;$('duelHd').onclick=()=>{if(three&&three.comp){three.hd=!three.hd;$('duelHd').textContent=three.hd?'🎬 HD':'⚡ Schnell';}};$('duelSnd').onclick=()=>{snd=!snd;$('duelSnd').textContent=snd?'🔊':'🔇';};window.addEventListener('resize',resize);
 $('duelToggle').onclick=async()=>{if(role!=='admin'||!isOwner)return;await update(path('settings/duel'),{on:!dOn()});};
 setInterval(()=>{if(duelOpenFlag)duelStep();},5000);
 // ===== ENDE PENALTY PVP =====
